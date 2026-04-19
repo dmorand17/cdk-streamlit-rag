@@ -1,58 +1,91 @@
+# CDK Streamlit RAG
 
-# Welcome to your CDK Python project!
+A Retrieval-Augmented Generation (RAG) chat application deployed on AWS using CDK. Combines Amazon Kendra for document retrieval with Amazon Bedrock (Claude v2 / Titan) as the LLM backend, wrapped in a Streamlit frontend.
 
-This is a blank project for CDK development with Python.
+## Architecture
 
-The `cdk.json` file tells the CDK Toolkit how to execute your app.
+- **Amazon Kendra** — indexes your documents and handles semantic search/retrieval
+- **Amazon Bedrock** — generates answers using Claude v2 or Titan, grounded in Kendra results
+- **Streamlit** — chat UI served from a Docker container
+- **AWS CDK (Python)** — infrastructure as code for the full stack
 
-This project is set up like a standard Python project.  The initialization
-process also creates a virtualenv within this project, stored under the `.venv`
-directory.  To create the virtualenv it assumes that there is a `python3`
-(or `python` for Windows) executable in your path with access to the `venv`
-package. If for any reason the automatic creation of the virtualenv fails,
-you can create the virtualenv manually.
+## Prerequisites
 
-To manually create a virtualenv on MacOS and Linux:
+- Python 3.9+
+- [uv](https://github.com/astral-sh/uv) (package manager)
+- AWS CDK v2: `npm install -g aws-cdk`
+- AWS credentials configured (`aws configure` or env vars)
+- Docker (for building the frontend image)
+- AWS account bootstrapped for CDK: `cdk bootstrap`
 
-```
-$ python3 -m venv .venv
-```
+## Setup
 
-After the init process completes and the virtualenv is created, you can use the following
-step to activate your virtualenv.
+```bash
+# Create and activate virtual environment
+uv venv
+source .venv/bin/activate
 
-```
-$ source .venv/bin/activate
-```
-
-If you are a Windows platform, you would activate the virtualenv like this:
-
-```
-% .venv\Scripts\activate.bat
-```
-
-Once the virtualenv is activated, you can install the required dependencies.
-
-```
-$ pip install -r requirements.txt
+# Install dependencies
+uv pip install -r requirements.txt
+uv pip install -r requirements-dev.txt  # dev/test dependencies
 ```
 
-At this point you can now synthesize the CloudFormation template for this code.
+## Usage
+
+### Synthesize the CloudFormation template
+
+```bash
+cdk synth
+```
+
+### Deploy
+
+```bash
+cdk deploy
+```
+
+### Run the Streamlit frontend locally
+
+```bash
+cd frontend
+streamlit run app.py bedrock_claudev2
+# or
+streamlit run app.py bedrock_titan
+```
+
+### Docker
+
+```bash
+docker build -t cdk-streamlit-rag .
+docker run -p 8501:8501 cdk-streamlit-rag
+```
+
+## Project Structure
 
 ```
-$ cdk synth
+.
+├── app.py                      # CDK app entry point
+├── cdk.json                    # CDK configuration
+├── cdk_streamlit_rag/
+│   ├── cdk_streamlit_rag_stack.py          # Main CDK stack
+│   └── kendra_chat_bedrock_claudev2.py     # Bedrock Claude chain
+├── frontend/
+│   └── app.py                  # Streamlit chat UI
+├── Dockerfile                  # Container definition
+├── requirements.txt            # Runtime dependencies
+└── requirements-dev.txt        # Dev/test dependencies
 ```
 
-To add additional dependencies, for example other CDK libraries, just add
-them to your `setup.py` file and rerun the `pip install -r requirements.txt`
-command.
+## Useful CDK Commands
 
-## Useful commands
+| Command | Description |
+|---|---|
+| `cdk ls` | List all stacks |
+| `cdk synth` | Synthesize CloudFormation template |
+| `cdk deploy` | Deploy stack to AWS |
+| `cdk diff` | Compare deployed stack with local state |
+| `cdk destroy` | Tear down the stack |
 
- * `cdk ls`          list all stacks in the app
- * `cdk synth`       emits the synthesized CloudFormation template
- * `cdk deploy`      deploy this stack to your default AWS account/region
- * `cdk diff`        compare deployed stack with current state
- * `cdk docs`        open CDK documentation
+## License
 
-Enjoy!
+MIT
